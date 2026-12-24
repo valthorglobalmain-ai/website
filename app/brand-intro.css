@@ -1,0 +1,47 @@
+.brand-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-intro[data-intro] {
+    display: grid;
+  }
+  .brand-intro[data-intro="playing"] ~ header .bar .logo {
+    opacity: 0;
+  }
+}
+.intro-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+}
+.brand-intro video {
+  position: relative;
+  width: min(100vw, 177.7778dvh);
+  height: auto;
+  aspect-ratio: 16/9;
+  mix-blend-mode: screen;
+}
+.brand-intro button {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: var(--pad);
+  padding: 8px 18px;
+  border: var(--line);
+  border-radius: var(--pill);
+  font-size: var(--small);
+  background: var(--black);
+  color: var(--white);
+}
+.brand-intro button span {
+  margin-left: 8px;
+  color: var(--brand-red);
+}
+.brand-intro button:hover {
+  border-color: var(--white);
+}

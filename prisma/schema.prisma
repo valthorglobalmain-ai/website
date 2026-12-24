@@ -1,0 +1,31 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Lead {
+ id String @id @default(cuid())
+ created DateTime @default(now())
+ fingerprint String @unique
+ kind String
+ details Json
+ document Bytes?
+ stage String @default("New")
+ notes String @default("")
+ followUp String @default("")
+ mail String @default("pending")
+}
+model Entry {
+ path String @id
+ title String
+ body String
+ media String @default("")
+}
+model Attempt {
+ key String @id
+ count Int @default(1)
+ expires DateTime
+}
+

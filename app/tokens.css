@@ -1,0 +1,64 @@
+:root {
+  color-scheme: dark;
+  --page: var(--black);
+  --surface: #111;
+  --hair: #303030;
+  --ink: var(--white);
+  --brand-red: #fd2412;
+  --action: #ededed;
+  --secondary: #b3b3b3;
+  --quiet: #bababa;
+  --black: #000;
+  --white: #fff;
+  --line: 1px solid var(--hair);
+  --radius: 20px;
+  --chip: 20px;
+  --pill: 50px;
+  --field: 10px;
+  --shadow: 0 40px 80px rgb(0 0 0 / 0.2);
+  --disabled: 0.3;
+  --logo-ratio: 1432 / 208;
+  --nav: 64px;
+  --max: 1100px;
+  --pad: 40px;
+  --width: min(var(--max), 100% - 2 * var(--pad));
+  --gap: 16px;
+  --space: clamp(100px, 10vw, 180px);
+  --after-title: 64px;
+  --card-pad: 20px;
+  --h1: 64px;
+  --h2: 40px;
+  --title: 23px;
+  --lead: 22px;
+  --body: 17px;
+  --small: 14px;
+  --tracking: -0.03em;
+  --ease: cubic-bezier(0.2, 0.72, 0.23, 1);
+  --duration: 0.6s;
+  --target: 44px;
+  --button-h: 53px;
+  --input-h: 50px;
+  --reading: 600px;
+  --intro: clamp(120px, 11.8vw, 180px);
+}
+@media (max-width: 1199.98px) {
+  :root {
+    --h1: 57.6px;
+    --h2: 36px;
+    --title: 21px;
+  }
+}
+@media (max-width: 809.98px) {
+  :root {
+    --pad: 16px;
+    --space: 80px;
+    --h1: 51.2px;
+    --h2: 32px;
+    --title: 20px;
+    --lead: 18px;
+    --body: 16px;
+    --after-title: 42px;
+    --intro: 112px;
+  }
+}
+

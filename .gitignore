@@ -1,0 +1,12 @@
+node_modules
+.next
+.env*
+!.env.example
+*.tsbuildinfo
+qa-output
+
+build.log
+review/
+VALTHOR-*.zip
+next-env.d.ts
+*.log
