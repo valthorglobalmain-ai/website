@@ -12,6 +12,16 @@ Read [the plan](PLAN.md) and [QA notes](QA.md) before launch. Node 24 and npm we
 
 ## Deployment
 
+### Render
+
+The [valthor-global-web Web Service](https://dashboard.render.com/web/srv-dcmnvn6c6qcc73aprpf0) deploys `main` from the repository root. Use the Node runtime, build with `npm ci && npm run build`, start with `npm start`, and check health at `/`. Verify the [public homepage](https://valthor-global-web.onrender.com/) after deployment.
+
+The separate Valthor Global Static Site also watches `main`. Its publish step fails because Next.js produces a server build. Neither `build` nor `.next` is a static publish directory for this app. Disable auto-deploy on that Static Site to avoid repeated failures.
+
+A healthy homepage does not verify enquiries or admin access. Configure PostgreSQL, migrations, role tokens and mail as described above before accepting submissions.
+
+### Vercel
+
 Import the project root into Vercel as Next.js. Set server variables separately for preview and production. Run migrations once per release against the intended database before routing traffic. Use a pooled runtime connection when needed. Verify the public origin in robots.txt, sitemap.xml, canonical tags and sharing metadata. Keep preview data separate. Restrict the admin route and API behind an identity-aware proxy with MFA before handling real data. Restart or redeploy after rotating credentials.
 
 ## Editing and follow-up
