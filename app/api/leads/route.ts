@@ -90,18 +90,19 @@ export async function POST(req: Request) {
       .update(JSON.stringify([kind, details, date]))
       .update(document || "")
       .digest("hex");
-    const same = await db.lead.findFirst({
+    const findExisting = () => db.lead.findFirst({
       where: {
         OR: [...(key ? [{ idempotencyKey: key }] : []), { fingerprint }],
       },
       select: { id: true, ref: true },
     });
+    const same = await findExisting();
     if (same?.ref) {
       dispatch(same.id);
       return reply("This request is already recorded.", 200, same.ref);
     }
     // One transaction: the reference, the record and its delivery jobs are saved together or not at all.
-    const lead = await db.$transaction(async (tx) => {
+    const save = () => db.$transaction(async (tx) => {
       const counter = category + ":" + year;
       const [{ value }] = await tx.$queryRaw<{ value: number }[]>`
         INSERT INTO "Counter" ("key", "value") VALUES (${counter}, 1)
@@ -127,6 +128,15 @@ export async function POST(req: Request) {
         select: { id: true, ref: true },
       });
     });
+    // A concurrent request may have committed after the initial lookup.
+    const lead = await save().catch(async (error) => {
+      if (error.code !== "P2002") throw error;
+      const existing = await findExisting();
+      if (!existing?.ref) throw error;
+      return { ...existing, duplicate: true };
+    });
+    if ("duplicate" in lead)
+      return reply("This request is already recorded.", 200, lead.ref!);
     dispatch(lead.id);
     return reply("Your submission has been received.", 201, lead.ref!);
   } catch (e) {

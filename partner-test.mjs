@@ -150,7 +150,10 @@ try {
     const data = leads[0].details;
     assert.equal(data.source, "Partner Network");
     const sample = { ...data, kind: "partnership" };
-    assert.equal((await send(sample)).status(), 409);
+    const duplicate = await send(sample);
+    assert.equal(duplicate.status(), 200);
+    assert.match(leads[0].ref, /^VAL-PAR-\d{4}-\d{4,}$/);
+    assert.equal((await duplicate.json()).ref, leads[0].ref);
     assert.equal((await send({ ...sample, Consent: "" })).status(), 400);
     assert.equal((await send({ ...sample, fax: "spam" })).status(), 400);
     assert.equal(
