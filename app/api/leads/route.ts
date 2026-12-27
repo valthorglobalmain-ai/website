@@ -1,11 +1,31 @@
+import { after } from "next/server";
 import { db, allowed } from "../../../lib/db";
 import { fields, validate } from "../../../lib/fields";
 import { proposalFields, partnerError } from "../../../lib/partners";
+import {
+  categorise,
+  clean,
+  cleanSource,
+  cleanUtm,
+  formatRef,
+  ist,
+} from "../../../lib/submission";
+import { processOutbox } from "../../../lib/outbox";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { Resend } from "resend";
-const reply = (message: string, status = 400) =>
-  Response.json({ message }, { status });
+
+export const maxDuration = 60;
+const reply = (message: string, status = 400, ref?: string) =>
+  Response.json({ message, ref }, { status });
+// Sends queued email and sheet rows after the response. Failures stay queued for retry.
+const dispatch = (id: string) =>
+  after(async () => {
+    try {
+      await processOutbox(id);
+    } catch {
+      console.error("Delivery deferred to retry run");
+    }
+  });
 export async function POST(req: Request) {
   const size = Number(req.headers.get("content-length"));
   if (!size || size > 2200000)
@@ -33,7 +53,7 @@ export async function POST(req: Request) {
     const details = Object.fromEntries(
       (partner ? keys : [...keys, "subject", "summary"]).map((k) => [
         k,
-        p[k]?.trim() || "",
+        clean(p[k] || ""),
       ]),
     );
     if (partner) {
@@ -60,57 +80,70 @@ export async function POST(req: Request) {
       )
         return reply("Use a plain PDF without active content.");
     }
+    const source = partner ? "/partners" : cleanSource(p.source);
+    const category = categorise(kind, source);
+    const key = z.uuid().safeParse(p.idempotencyKey).data;
+    const now = new Date();
+    const { date, year } = ist(now);
+    // The date makes this a same-day duplicate check, so a person can write again later.
     const fingerprint = createHash("sha256")
-      .update(JSON.stringify([kind, details]))
+      .update(JSON.stringify([kind, details, date]))
+      .update(document || "")
       .digest("hex");
-    const { id } = await db.lead.create({
-      data: { kind, details, fingerprint, document },
+    const same = await db.lead.findFirst({
+      where: {
+        OR: [...(key ? [{ idempotencyKey: key }] : []), { fingerprint }],
+      },
+      select: { id: true, ref: true },
     });
-    let sent = false;
-    try {
-      const {
-        RESEND_API_KEY,
-        MAIL_FROM: from,
-        BUSINESS_EMAIL: to,
-      } = process.env;
-      if (from && to && RESEND_API_KEY) {
-        const resend = new Resend(RESEND_API_KEY);
-        const result = await Promise.all([
-          resend.emails.send({
-            from,
-            to,
-            subject: partner
-              ? "Partner Network — New partnership proposal"
-              : "New VALTHOR " + kind,
-            text: "Review record " + id + " in your dashboard.",
-          }),
-          resend.emails.send({
-            from,
-            to: details["Business email"],
-            subject: "VALTHOR has received your request",
-            text:
-              "Thank you for contacting VALTHOR. Your request has been recorded for review. Reference " +
-              id,
-          }),
-        ]);
-        sent = result.every((x) => !x.error);
-      }
-      await db.lead.update({
-        where: { id },
-        data: { mail: sent ? "accepted" : "check delivery" },
+    if (same?.ref) {
+      dispatch(same.id);
+      return reply("This request is already recorded.", 200, same.ref);
+    }
+    // One transaction: the reference, the record and its delivery jobs are saved together or not at all.
+    const lead = await db.$transaction(async (tx) => {
+      const counter = category + ":" + year;
+      const [{ value }] = await tx.$queryRaw<{ value: number }[]>`
+        INSERT INTO "Counter" ("key", "value") VALUES (${counter}, 1)
+        ON CONFLICT ("key") DO UPDATE SET "value" = "Counter"."value" + 1
+        RETURNING "value"`;
+      return tx.lead.create({
+        data: {
+          kind,
+          category,
+          details,
+          source,
+          utm: cleanUtm(p),
+          fingerprint,
+          document,
+          idempotencyKey: key,
+          ref: formatRef(category, year, value),
+          deliveries: {
+            create: ["sheet", "team", "customer"].map((channel) => ({
+              channel,
+            })),
+          },
+        },
+        select: { id: true, ref: true },
       });
-    } catch {}
-    return reply(
-      sent
-        ? "Request saved. Confirmation email submitted for delivery."
-        : "Request saved. Email delivery could not be confirmed.",
-      201,
-    );
+    });
+    dispatch(lead.id);
+    return reply("Your submission has been received.", 201, lead.ref!);
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError)
       return reply("Invalid submission.");
     if ((e as { code?: string }).code === "P2002")
       return reply("This request is already recorded.", 409);
+    const code = (e as { code?: string }).code || "unknown";
+    console.error("Submission not saved", code);
+    await db.errorLog
+      .create({
+        data: {
+          step: "capture",
+          message: "Submission not saved (" + code + ")",
+        },
+      })
+      .catch(() => {});
     return reply("Unable to confirm receipt. Please try again later.", 503);
   }
 }

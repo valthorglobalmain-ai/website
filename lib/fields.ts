@@ -21,6 +21,7 @@ export const stages = [
   "Converted",
   "Lost",
   "Follow-up Required",
+  "On Hold",
 ];
 export const steps = [
   ["Need"],

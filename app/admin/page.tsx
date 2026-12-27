@@ -13,6 +13,7 @@ type Lead = {
   mail: string;
   notes: string;
   followUp: string;
+  ref: string | null;
 };
 const blank = { path: "", title: "", body: "", media: "" };
 function download(blob: Blob, name: string) {
@@ -148,6 +149,7 @@ export default function Admin() {
                   "contact",
                   "assessment",
                   "application",
+                  "partnership",
                   ...stages,
                 ].map((s) => (
                   <option key={s}>{s}</option>
@@ -159,7 +161,7 @@ export default function Admin() {
                   <details key={l.id}>
                     <summary>
                       {due(l) && "Due • "}
-                      {l.details["Full name"]} / {l.kind} / {l.stage}
+                      {l.ref} {l.details["Full name"]} / {l.kind} / {l.stage}
                     </summary>
                     <p>
                       {l.created} • Email {l.mail}

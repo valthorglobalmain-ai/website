@@ -49,6 +49,14 @@ const ways = [
     "Keep technical support available with a defined monthly scope for software, integrations and maintenance.",
     "We maintain an academy’s enrolment integration and review support requests together each month.",
   ],
+  [
+    "Run a training programme together, with one side supplying the facilitator and the other the learners or material.",
+    "A software firm and a training provider deliver a two-day workshop for a client’s operations team.",
+  ],
+  [
+    "Plan a longer relationship across several projects, with agreed roles, review points and a way to end it.",
+    "A consultancy and VALTHOR agree to assess a pipeline of manufacturing clients together and review results each quarter.",
+  ],
 ];
 const steps = [
   [
@@ -220,7 +228,7 @@ export function Network({ canSubmit }: { canSubmit: boolean }) {
             Partner guide<em>.</em>
           </h2>
           <p>
-            Review the five models and walk through a sample hotel project, from
+            Review the core models and walk through a sample hotel project, from
             the initial brief to handover.
           </p>
           <a

@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { steps, choices, validate, fields } from "../lib/fields";
 import { services, num } from "../lib/data";
 import { motion, useReducedMotion } from "motion/react";
+import { submissionMeta } from "../lib/attribution";
 export function Enquiry({
   kind = "contact",
   subject = "General enquiry",
@@ -14,7 +15,8 @@ export function Enquiry({
     [error, fail] = useState(""),
     [done, finish] = useState(""),
     [file, attach] = useState<File>(),
-    reduce = useReducedMotion();
+    reduce = useReducedMotion(),
+    [attempt] = useState(() => crypto.randomUUID());
   const project = kind === "project",
     pages = project ? steps : [fields(kind)];
   const {
@@ -32,14 +34,21 @@ export function Enquiry({
     const data = new FormData();
     data.set(
       "payload",
-      JSON.stringify({ kind, subject, summary, ...getValues() }),
+      JSON.stringify({
+        kind,
+        subject,
+        summary,
+        ...getValues(),
+        ...submissionMeta(),
+        idempotencyKey: attempt,
+      }),
     );
     if (file) data.set("file", file);
     fail("");
     try {
       const res = await fetch("/api/leads", { method: "POST", body: data });
-      const { message } = await res.json();
-      if (res.ok) finish(message);
+      const { message, ref } = await res.json();
+      if (res.ok && ref) finish(ref);
       else fail(message);
     } catch {
       fail("Unable to confirm delivery. Check your connection and try again.");
@@ -52,7 +61,13 @@ export function Enquiry({
         {project && " / " + num(index) + " of 05"}
       </b>
       {done ? (
-        <p role="status">{done}</p>
+        <p role="status">
+          Thank you for connecting with VALTHOR.
+          <br />
+          Your submission has been received successfully.
+          <br />
+          Reference ID: {done}
+        </p>
       ) : (
         <>
           <input hidden tabIndex={-1} autoComplete="off" {...register("fax")} />
@@ -155,7 +170,9 @@ export function Enquiry({
                 ? "Continue →"
                 : isSubmitting
                   ? "Submitting…"
-                  : "Submit ↗"}
+                  : error
+                    ? "Try again ↗"
+                    : "Submit ↗"}
             </button>
             <a href="/privacy" target="_blank">
               Privacy policy

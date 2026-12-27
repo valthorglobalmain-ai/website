@@ -6,27 +6,60 @@ export const specialties = [
   "Consulting & Industry Networks",
 ];
 export const models = [
-  "Service exchange",
-  "Referrals",
-  "Joint delivery",
-  "White-label delivery",
-  "Technology partnership",
+  "Service Exchange",
+  "Referral Partnership",
+  "Joint Project Delivery",
+  "White-Label Partnership",
+  "Technology Partnership",
+  "Training Partnership",
+  "Strategic Alliance",
 ];
 export const proposalFields = [
   "Full name",
   "Business email",
   "Organisation",
+  "Designation",
   "Expertise",
   "Preferred model",
+  "Industry",
+  "Years of experience",
+  "Team size",
   "What you offer",
   "What you need in return",
+  "Proposed collaboration",
+  "Expected deliverables",
+  "Website",
   "Portfolio URL",
+  "LinkedIn URL",
   "City",
   "Phone number",
   "Preferred timeline",
+  "Additional information",
   "Consent",
 ];
-export const optionalFields = proposalFields.slice(7, 11);
+export const optionalFields = [
+  "Designation",
+  "Industry",
+  "Years of experience",
+  "Team size",
+  "Proposed collaboration",
+  "Expected deliverables",
+  "Website",
+  "Portfolio URL",
+  "LinkedIn URL",
+  "City",
+  "Phone number",
+  "Preferred timeline",
+  "Additional information",
+];
+export const longFields = [
+  "What you offer",
+  "What you need in return",
+  "Proposed collaboration",
+  "Expected deliverables",
+  "Additional information",
+];
+export const urlFields = ["Website", "Portfolio URL", "LinkedIn URL"];
 export const partnerChoices: Record<string, string[]> = {
   Expertise: [...specialties, "Other"],
   "Preferred model": [...models, "Help me choose"],
@@ -41,7 +74,7 @@ export function partnerError(field: string, value: unknown) {
     return optionalFields.includes(field) ? "" : "This field is required.";
   if (
     v.length >
-    (field.startsWith("What") ? 2000 : field === "Portfolio URL" ? 500 : 180)
+    (longFields.includes(field) ? 2000 : urlFields.includes(field) ? 500 : 180)
   )
     return "Please shorten your answer.";
   if (partnerChoices[field] && !partnerChoices[field].includes(v))
@@ -49,7 +82,7 @@ export function partnerError(field: string, value: unknown) {
   if (field === "Business email" && !z.email().safeParse(v).success)
     return "Enter a valid email address.";
   if (
-    field === "Portfolio URL" &&
+    urlFields.includes(field) &&
     !z.url({ protocol: /^https?$/ }).safeParse(v).success
   )
     return "Enter a link starting with https:// or http://.";

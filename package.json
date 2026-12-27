@@ -35,7 +35,9 @@
     "start": "next start",
     "test": "node qa.mjs",
     "postinstall": "prisma generate",
-    "lint": "eslint app lib"
+    "lint": "eslint app lib",
+    "test:unit": "node --experimental-strip-types --test tests/leads.test.mjs",
+    "db:deploy": "prisma migrate deploy"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

@@ -593,7 +593,7 @@ export function Body({
           items={[
             [
               "Information collected",
-              "When you submit a form, VALTHOR stores the details and optional documents you provide to respond to your request, evaluate an application or plan work. Avoid including sensitive records.",
+              "When you submit a form, VALTHOR stores the details and optional documents you provide to respond to your request, evaluate an application or plan work. Form details are also recorded in our Google Workspace tools, and confirmation emails are sent through Google or Resend. Avoid including sensitive records.",
             ],
             [
               "Processing",

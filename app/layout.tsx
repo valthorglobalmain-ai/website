@@ -1,3 +1,4 @@
+import { Attribution } from "./attribution";
 import { Interactions } from "./interactions";
 import "./interactions.css";
 import "@fontsource-variable/geist/index.css";
@@ -32,7 +33,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Interactions />
         <BrandIntro />
         <Header />
-        <main id="main">{children}</main>
+        <main id="main">
+          <Attribution />
+          {children}
+        </main>
         <footer>
           <div className="footer-top">
             <div className="footer-brand">

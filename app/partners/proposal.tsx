@@ -1,10 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
+import { submissionMeta } from "../../lib/attribution";
 import type { UseFormReturn } from "react-hook-form";
 import {
   proposalFields,
   optionalFields,
+  longFields,
+  urlFields,
   partnerError,
   partnerChoices,
 } from "../../lib/partners";
@@ -42,6 +45,7 @@ export function Proposal({
     [draft, prepare] = useState(""),
     [copied, copy] = useState("");
   const busy = useRef(false);
+  const attempt = useRef("");
   const [unavailable, setUnavailable] = useState(!canSubmit);
   const fallback = !canSubmit || unavailable;
   useEffect(
@@ -75,17 +79,20 @@ export function Proposal({
     setError("");
     prepare("");
     const body = new FormData();
-    body.set("payload", JSON.stringify({ ...values, kind: "partnership" }));
+    attempt.current ||= crypto.randomUUID();
+    body.set(
+      "payload",
+      JSON.stringify({
+        ...values,
+        ...submissionMeta(),
+        idempotencyKey: attempt.current,
+        kind: "partnership",
+      }),
+    );
     try {
       const res = await fetch("/api/leads", { method: "POST", body });
       const data = await res.json();
-      if (res.status === 201)
-        confirm(
-          "Your partnership proposal has been recorded. " +
-            (data.message.includes("could not")
-              ? "Email delivery could not be confirmed."
-              : "Thank you for sharing your idea."),
-        );
+      if (res.ok && data.ref) confirm(data.ref);
       else {
         setUnavailable(res.status === 503);
         setError(
@@ -104,7 +111,11 @@ export function Proposal({
   if (saved)
     return (
       <div role="status" className="receipt">
-        {saved}
+        Thank you for your interest in the VALTHOR Partner Network.
+        <br />
+        Your application has been received successfully.
+        <br />
+        Reference ID: {saved}
       </div>
     );
   return (
@@ -127,7 +138,11 @@ export function Proposal({
             <div
               key={k}
               className={
-                i === 2 || i === 5 || i === 6 || k === "Consent" ? "wide" : ""
+                k === "Organisation" ||
+                longFields.includes(k) ||
+                k === "Consent"
+                  ? "wide"
+                  : ""
               }
             >
               {k === "Consent" ? (
@@ -148,14 +163,14 @@ export function Proposal({
                         <option key={option}>{option}</option>
                       ))}
                     </select>
-                  ) : k.startsWith("What") ? (
+                  ) : longFields.includes(k) ? (
                     <textarea rows={3} maxLength={2000} {...attrs} />
                   ) : (
                     <input
                       type={
                         k === "Business email"
                           ? "email"
-                          : k === "Portfolio URL"
+                          : urlFields.includes(k)
                             ? "url"
                             : k === "Phone number"
                               ? "tel"

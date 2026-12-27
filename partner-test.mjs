@@ -133,7 +133,7 @@ try {
     const r = await response;
     assert.equal(r.status(), 201);
     await page
-      .getByText(/Your partnership proposal has been recorded/)
+      .getByText(/Your application has been received successfully/)
       .waitFor();
     const send = async (payload) =>
       page.request.post(local + "/api/leads", {
