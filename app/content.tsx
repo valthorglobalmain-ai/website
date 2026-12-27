@@ -1,4 +1,5 @@
 import { articleFor } from "../lib/journal";
+import { articlePhotoAlt, servicePhotoAlt } from "../lib/photo-alt";
 import { Featured } from "./featured";
 import { ServicesFilm } from "./services-film";
 import "./home.css";
@@ -37,7 +38,7 @@ export function Rows({
           >
             <img
               loading="lazy"
-              alt=""
+              alt={articlePhotoAlt[articleFor(title)?.image] ?? ""}
               src={
                 articleFor(title)?.image ||
                 posts.find((post) => post.path === path)?.media ||
@@ -163,7 +164,7 @@ export function Home({ posts }: { posts: Entry[] }) {
           loading="lazy"
           className="cover"
           src="/visuals/22.webp"
-          alt="Three colleagues discussing a project in a sunlit office"
+          alt="People working on laptops around a long conference table"
         />
         <div>
           <b>About VALTHOR</b>
@@ -279,7 +280,11 @@ export function Body({
     return (
       <>
         <div className="split">
-          <img className="cover" alt="" src={"/visuals/" + s.i + ".webp"} />
+          <img
+            className="cover"
+            alt={servicePhotoAlt[s.i]}
+            src={"/visuals/" + s.i + ".webp"}
+          />
           <div>
             <h3>{s.intro}</h3>
             <p>
@@ -455,7 +460,7 @@ export function Body({
       <article className="story">
         <div className="byline">By VALTHOR · {services[+b].name}</div>
         <p>{post.description}</p>
-        <img alt="" src={post.image} />
+        <img alt={articlePhotoAlt[post.image]} src={post.image} />
         {r.slice(2).map((x, i) => (
           <section key={x}>
             <h2>{post.sections[i]}</h2>
@@ -525,7 +530,7 @@ export function Body({
             <p>{about}</p>
             <img
               src="/visuals/20.webp"
-              alt="Illustrated city skyline below the Western Ghats at sunset"
+              alt={articlePhotoAlt["/visuals/20.webp"]}
             />
           </div>
           <Blocks

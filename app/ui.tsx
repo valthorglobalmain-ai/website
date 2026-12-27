@@ -1,4 +1,5 @@
 "use client";
+import { servicePhotoAlt } from "../lib/photo-alt";
 import { useEffect, useState, useRef, ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -69,7 +70,7 @@ export function Header() {
   const path = usePathname();
   const reduced = useReducedMotion();
   const [hovered, hover] = useState("");
-  const active = hovered || path.split("/")[1];
+  const active = hovered || path.split("/")[1] || "home";
   const indicator = (k: string) =>
     active === k && (
       <motion.i
@@ -139,6 +140,14 @@ export function Header() {
           <Logo />
         </Link>
         <nav onPointerLeave={() => hover("")}>
+          <Link
+            href="/"
+            {...track("home")}
+            aria-current={path === "/" ? "page" : undefined}
+          >
+            Home
+            {indicator("home")}
+          </Link>
           {nav.slice(0, 5).map(([k, v]) =>
             k === "services" ? (
               <button
@@ -206,7 +215,7 @@ export function Header() {
                   <div>
                     <img
                       loading="lazy"
-                      alt=""
+                      alt={servicePhotoAlt[preview]}
                       src={"/visuals/" + preview + ".webp"}
                     />
                     <Link href="/services">All services ↗</Link>
@@ -214,6 +223,9 @@ export function Header() {
                 </div>
               ) : (
                 <div className="more">
+                  <Link href="/" aria-current={path === "/" ? "page" : undefined}>
+                    Home
+                  </Link>
                   <Link className="cta project-mobile" href="/start-a-project">
                     Start a project
                     <Arrow />
@@ -318,7 +330,11 @@ export function Expertise() {
               <summary>
                 {num(s.i)}　{s.name}
               </summary>
-              <img loading="lazy" alt="" src={"/visuals/" + s.i + ".webp"} />
+              <img
+                loading="lazy"
+                alt={servicePhotoAlt[s.i]}
+                src={"/visuals/" + s.i + ".webp"}
+              />
               <p>{s.intro}</p>
               <CTA href={s.url}>View service</CTA>
             </details>
@@ -334,7 +350,7 @@ export function Expertise() {
           className="reveal"
           key={i}
           src={"/visuals/" + i + ".webp"}
-          alt=""
+          alt={servicePhotoAlt[i]}
         />
         <p>{services[i].intro}</p>
       </aside>

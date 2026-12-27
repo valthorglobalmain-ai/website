@@ -724,6 +724,15 @@ nav > :is(a, button):hover {
     gap: 4px;
   }
 }
+@media (min-width: 810px) and (max-width: 919.98px) {
+  .bar {
+    width: calc(100% - 32px);
+    font-size: 15px;
+  }
+  nav {
+    gap: 14px;
+  }
+}
 @media (max-width: 809.98px) {
   nav,
   .actions .cta,
