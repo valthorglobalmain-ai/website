@@ -111,6 +111,7 @@ export function Header() {
     };
   }, [path]);
   const nav = Object.entries(core).slice(0, 12);
+  nav.splice(5, 0, ["partners", "Partnerships"]);
   const groupLinks = (ids: number[]) =>
     ids.map((i) => (
       <Link
@@ -148,7 +149,7 @@ export function Header() {
             Home
             {indicator("home")}
           </Link>
-          {nav.slice(0, 5).map(([k, v]) =>
+          {nav.slice(0, 6).map(([k, v]) =>
             k === "services" ? (
               <button
                 key={k}
@@ -160,7 +161,12 @@ export function Header() {
                 {indicator(k)}
               </button>
             ) : (
-              <Link key={k} {...track(k)} href={"/" + k}>
+              <Link
+                key={k}
+                {...track(k)}
+                href={"/" + k}
+                aria-current={path === "/" + k ? "page" : undefined}
+              >
                 {v}
                 {indicator(k)}
               </Link>
@@ -223,7 +229,10 @@ export function Header() {
                 </div>
               ) : (
                 <div className="more">
-                  <Link href="/" aria-current={path === "/" ? "page" : undefined}>
+                  <Link
+                    href="/"
+                    aria-current={path === "/" ? "page" : undefined}
+                  >
                     Home
                   </Link>
                   <Link className="cta project-mobile" href="/start-a-project">

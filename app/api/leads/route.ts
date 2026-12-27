@@ -1,5 +1,6 @@
 import { db, allowed } from "../../../lib/db";
 import { fields, validate } from "../../../lib/fields";
+import { proposalFields, partnerError } from "../../../lib/partners";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Resend } from "resend";
@@ -22,16 +23,24 @@ export async function POST(req: Request) {
       .record(z.string(), z.string().max(4000))
       .parse(JSON.parse(String(form.get("payload"))));
     const kind = z
-      .enum(["project", "contact", "assessment", "application"])
+      .enum(["project", "contact", "assessment", "application", "partnership"])
       .parse(p.kind);
-    if (p.fax || !p.subject || fields(kind).some((k) => validate(k, p[k])))
+    const partner = kind === "partnership";
+    const keys = partner ? proposalFields : fields(kind);
+    const check = partner ? partnerError : validate;
+    if (p.fax || (!partner && !p.subject) || keys.some((k) => check(k, p[k])))
       return reply("Check the required fields and consent.");
     const details = Object.fromEntries(
-      [...fields(kind), "subject", "summary"].map((k) => [
+      (partner ? keys : [...keys, "subject", "summary"]).map((k) => [
         k,
         p[k]?.trim() || "",
       ]),
     );
+    if (partner) {
+      details.source = "Partner Network";
+      details.subject = "Partnership proposal";
+      details["Business email"] = details["Business email"].toLowerCase();
+    }
     const file = form.get("file");
     let document: Uint8Array<ArrayBuffer> | undefined;
     if (file) {
@@ -70,7 +79,9 @@ export async function POST(req: Request) {
           resend.emails.send({
             from,
             to,
-            subject: "New VALTHOR " + kind,
+            subject: partner
+              ? "Partner Network — New partnership proposal"
+              : "New VALTHOR " + kind,
             text: "Review record " + id + " in your dashboard.",
           }),
           resend.emails.send({

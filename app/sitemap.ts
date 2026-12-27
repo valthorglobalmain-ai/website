@@ -6,6 +6,7 @@ export default async function sitemap() {
   return [
     ...new Set([
       ...Object.keys(paths),
+      "partners",
       ...(await content()).map((p) => p.path),
     ]),
   ].map((path) => ({

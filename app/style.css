@@ -243,7 +243,7 @@ main > section,
   top: -179.3269%;
 }
 nav {
-  gap: clamp(24px, 4vw, 68px);
+  gap: clamp(22px, 2.6vw, 38px);
 }
 nav a,
 nav button {
@@ -630,16 +630,84 @@ footer p,
 footer .mega a {
   color: var(--quiet);
 }
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.75fr);
+  gap: clamp(36px, 5vw, 72px);
+}
+.footer-brand a {
+  width: fit-content;
+}
+.footer-brand p {
+  font-size: 16px;
+  margin: 20px 0 16px;
+  line-height: 1.6;
+}
+.footer-brand a:last-child {
+  font-size: 15px;
+  gap: 8px;
+}
+.footer-brand span[aria-hidden] {
+  color: var(--brand-red);
+}
 footer .mega {
   width: 100%;
-  margin: 48px 0;
+  margin: 0;
+  grid-template-columns: 1.15fr 1.15fr 0.85fr 1fr;
+  gap: 24px;
   font-size: var(--small);
 }
 footer .mega b {
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font-weight: 600;
+  display: flex;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+footer .mega a {
+  line-height: 1.35;
+  width: fit-content;
+}
+footer a[href="#top"] {
+  margin-left: auto;
+}
+@media (max-width: 1099px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .footer-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .footer-brand p {
+    margin: 0;
+    max-width: 320px;
+  }
+}
+@media (max-width: 809.98px) {
+  .footer-brand {
+    display: block;
+  }
+  .footer-brand p {
+    margin-top: 12px;
+  }
+  footer .mega {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+  footer .mega b {
+    margin-bottom: 2px;
+  }
+}
+@media (max-width: 540px) {
+  footer > .flex:last-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  footer a[href="#top"] {
+    grid-area: 1 / 2;
+  }
 }
 footer .logo {
   mix-blend-mode: screen;
@@ -724,13 +792,18 @@ nav > :is(a, button):hover {
     gap: 4px;
   }
 }
-@media (min-width: 810px) and (max-width: 919.98px) {
+@media (min-width: 810px) and (max-width: 1023.98px) {
   .bar {
     width: calc(100% - 32px);
-    font-size: 15px;
+    font-size: 14px;
   }
   nav {
-    gap: 14px;
+    gap: 12px;
+  }
+  .bar .cta {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 6px;
   }
 }
 @media (max-width: 809.98px) {
@@ -828,36 +901,6 @@ main > .inner:not([data-page]) {
 footer a:has(.logo) {
   mix-blend-mode: screen;
 }
-@media (min-width: 1200px) {
-  footer {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    column-gap: 44px;
-  }
-  footer > .flex:first-child {
-    grid-column: 1;
-    grid-row: 1;
-    flex-direction: column;
-    align-items: start;
-    justify-content: start;
-    gap: 140px;
-  }
-  footer > p {
-    grid-area: 1/1;
-    align-self: start;
-    margin-top: 64px;
-  }
-  footer .mega {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 14px;
-    margin-block: 0;
-  }
-  footer .large,
-  footer > .flex:last-child {
-    grid-column: 1/-1;
-  }
-}
 .missing {
   position: relative;
   isolation: isolate;
@@ -901,14 +944,7 @@ footer a:has(.logo) {
     top: 84%;
   }
 }
-@media (min-width: 1200px) {
-  footer > p {
-    pointer-events: none;
-  }
-  footer .mega a {
-    line-height: 1.3;
-  }
-}
+
 :where(.bar, footer) a:has(.logo) {
   min-width: var(--target);
 }
