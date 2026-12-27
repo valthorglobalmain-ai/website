@@ -1,0 +1,63 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Lead {
+ id String @id @default(cuid())
+ created DateTime @default(now())
+ fingerprint String @unique
+ kind String
+ details Json
+ document Bytes?
+ stage String @default("New")
+ notes String @default("")
+ followUp String @default("")
+ mail String @default("pending")
+ ref String? @unique
+ idempotencyKey String? @unique
+ category String @default("enquiry")
+ source String @default("")
+ utm Json?
+ deliveries Delivery[]
+}
+model Counter {
+ key String @id
+ value Int @default(0)
+}
+model Delivery {
+ id String @id @default(cuid())
+ leadId String
+ lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+ channel String
+ status String @default("pending")
+ attempts Int @default(0)
+ nextAttempt DateTime @default(now())
+ lockedUntil DateTime?
+ lastError String @default("")
+ sentAt DateTime?
+ @@unique([leadId, channel])
+ @@index([status, nextAttempt])
+}
+model ErrorLog {
+ id String @id @default(cuid())
+ created DateTime @default(now())
+ ref String @default("")
+ step String
+ message String
+ synced Boolean @default(false)
+}
+model Entry {
+ path String @id
+ title String
+ body String
+ media String @default("")
+}
+model Attempt {
+ key String @id
+ count Int @default(1)
+ expires DateTime
+}
+
