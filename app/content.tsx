@@ -520,6 +520,12 @@ export function Body({
             Coimbatore, Tamil Nadu, India. Tell us what you want to improve and
             how to reach you.
           </p>
+          <p>
+            Email us at{" "}
+            <a href="mailto:contact@valthorglobal.com">
+              <u>contact@valthorglobal.com</u>
+            </a>
+          </p>
           <Enquiry />
         </>
       );
