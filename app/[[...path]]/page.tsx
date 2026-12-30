@@ -1,4 +1,5 @@
 import { Masthead } from "../masthead";
+import { socialProfiles } from "../social-links";
 import { PageMotion } from "../page-motion";
 import "../inner.css";
 import { notFound } from "next/navigation";
@@ -83,6 +84,7 @@ export default async function Page(props: Props) {
       name: "VALTHOR",
       url: base,
       logo: base + "/logo.png",
+      sameAs: Object.values(socialProfiles),
       address: {
         "@type": "PostalAddress",
         addressLocality: "Coimbatore",

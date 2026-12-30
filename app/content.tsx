@@ -1,6 +1,7 @@
 import { articleFor } from "../lib/journal";
 import { articlePhotoAlt, servicePhotoAlt } from "../lib/photo-alt";
 import { Featured } from "./featured";
+import { SocialLinks } from "./social-links";
 import { ServicesFilm } from "./services-film";
 import "./home.css";
 import { examples } from "../lib/examples";
@@ -602,6 +603,7 @@ export function Body({
               <u>contact@valthorglobal.com</u>
             </a>
           </p>
+            <SocialLinks />
           {legalEnabled && <Related id={12} summary={legalShortDescription} />}
           <Enquiry />
         </>

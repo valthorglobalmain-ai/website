@@ -1,4 +1,5 @@
 import { Attribution } from "./attribution";
+import { SocialLinks } from "./social-links";
 import { Interactions } from "./interactions";
 import "./interactions.css";
 import "@fontsource-variable/geist/index.css";
@@ -49,9 +50,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <br />
                 Coimbatore, Tamil Nadu, India.
               </p>
-              <Link href="/assessment">
-                {core.assessment} <span aria-hidden="true">↗</span>
-              </Link>
+              <div>
+                <Link href="/assessment">
+                  {core.assessment} <span aria-hidden="true">↗</span>
+                </Link>
+                <SocialLinks />
+              </div>
             </div>
             <div className="mega">
               {Object.entries(footerServices).map(([group, ids]) => (

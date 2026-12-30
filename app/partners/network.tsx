@@ -5,6 +5,7 @@ import { models, specialties } from "../../lib/partners";
 import { ProjectArt, PilotArt } from "./illustration";
 import { Proposal } from "./proposal";
 import { Arrow, Logo } from "../ui";
+import { SocialLinks } from "../social-links";
 
 const exchanges = [
   [
@@ -287,9 +288,7 @@ export function Network({ canSubmit }: { canSubmit: boolean }) {
           Become a Partner ↑
         </a>
         <div>
-          <a href="https://www.linkedin.com/company/valthor-global/">
-            LinkedIn ↗
-          </a>
+          <SocialLinks />
           <a href="https://www.valthorglobal.com">www.valthorglobal.com ↗</a>
         </div>
       </section>
