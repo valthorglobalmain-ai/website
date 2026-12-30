@@ -59,6 +59,9 @@ export function validate(k: string, value: unknown) {
   const v = z.string().trim().min(1).max(4000).safeParse(value);
   if ((k === "Website" || (legalEnabled && k === legalDetailField)) && !value)
     return "";
+  if (k === "Consent" && value !== "yes") return "Consent is required.";
+  if (typeof value !== "string" || !value.trim())
+    return "This field is required.";
   if (!v.success) return "Enter a value up to 4,000 characters.";
   if (k === "Business email" && !z.email().safeParse(v.data).success)
     return "Enter a valid email.";
@@ -69,7 +72,6 @@ export function validate(k: string, value: unknown) {
     !z.url({ protocol: /^https?$/ }).safeParse(v.data).success
   )
     return "Include https:// in your website address.";
-  if (k === "Consent" && value !== "yes") return "Consent is required.";
   if (choices[k] && !choices[k].includes(v.data)) return "Choose an option.";
   return "";
 }

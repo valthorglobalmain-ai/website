@@ -57,8 +57,15 @@ export function ist(date: Date) {
   return { date: s.slice(0, 10), time: s.slice(11, 19), year: s.slice(0, 4) };
 }
 
-export const formatRef = (category: Category, year: string, n: number) =>
-  `VAL-${categories[category].prefix}-${year}-${String(n).padStart(4, "0")}`;
+// Preview and development share the live Sheets and mail log, so their references
+// are marked to stop them matching (and suppressing) real production ones.
+export const formatRef = (
+  category: Category,
+  year: string,
+  n: number,
+  env = process.env.VERCEL_ENV,
+) =>
+  `${env === "preview" || env === "development" ? "TEST-" : ""}VAL-${categories[category].prefix}-${year}-${String(n).padStart(4, "0")}`;
 
 // Removes control characters (keeps tab and newline).
 export const clean = (value: string) =>

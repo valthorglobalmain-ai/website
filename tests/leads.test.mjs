@@ -155,3 +155,18 @@ test("legal enquiries get their own subject and acknowledgement", () => {
   assert.match(teamMail(s, "team@example.com").subject, /Legal & Compliance/);
   assert.match(customerMail(s).text, /compliance coordination/);
 });
+
+test("non-production references cannot collide with production ones", () => {
+  assert.equal(formatRef("enquiry", "2026", 1, "preview"), "TEST-VAL-ENQ-2026-0001");
+  assert.equal(formatRef("enquiry", "2026", 1, "development"), "TEST-VAL-ENQ-2026-0001");
+  assert.equal(formatRef("enquiry", "2026", 1, "production"), "VAL-ENQ-2026-0001");
+});
+
+test("validation messages say what is actually wrong", () => {
+  assert.equal(validate("Full name", ""), "This field is required.");
+  assert.equal(validate("Full name", undefined), "This field is required.");
+  assert.equal(validate("Consent", false), "Consent is required.");
+  assert.equal(validate("Consent", "yes"), "");
+  assert.equal(validate("Message", "x".repeat(4001)), "Enter a value up to 4,000 characters.");
+  assert.equal(validate("Website", ""), "");
+});
