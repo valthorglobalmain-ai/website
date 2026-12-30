@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  legalEnabled,
+  legalNeed,
+  legalDetailField,
+  legalDetailChoices,
+} from "./legal";
 export const needs = [
   "Grow my business",
   "Generate more sales",
@@ -9,6 +15,7 @@ export const needs = [
   "Train my team",
   "Reduce business costs",
   "Start a business",
+  ...(legalEnabled ? [legalNeed] : []),
   "Something else",
 ];
 export const stages = [
@@ -37,6 +44,7 @@ export const steps = [
 ];
 export const choices: Record<string, string[]> = {
   Need: needs,
+  ...(legalEnabled ? { [legalDetailField]: legalDetailChoices } : {}),
   "Company size": ["1–10", "11–50", "51–250", "251+"],
   "Preferred engagement model": [
     "Project",
@@ -48,7 +56,8 @@ export const choices: Record<string, string[]> = {
 };
 export function validate(k: string, value: unknown) {
   const v = z.string().trim().min(1).max(4000).safeParse(value);
-  if (k === "Website" && !value) return "";
+  if ((k === "Website" || (legalEnabled && k === legalDetailField)) && !value)
+    return "";
   if (!v.success) return "Enter a value up to 4,000 characters.";
   if (k === "Business email" && !z.email().safeParse(v.data).success)
     return "Enter a valid email.";
@@ -63,7 +72,10 @@ export function validate(k: string, value: unknown) {
   if (choices[k] && !choices[k].includes(v.data)) return "Choose an option.";
   return "";
 }
-export const fields = (k: string) =>
+export const fields = (k: string, need?: string) =>
   k === "project"
-    ? steps.flat()
+    ? [
+        ...steps.flat(),
+        ...(legalEnabled && need === legalNeed ? [legalDetailField] : []),
+      ]
     : ["Full name", "Business email", "Message", "Consent"];

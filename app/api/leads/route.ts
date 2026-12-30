@@ -1,5 +1,11 @@
 import { db, allowed } from "../../../lib/db";
 import { fields, validate } from "../../../lib/fields";
+import {
+  legalEnabled,
+  legalPreview,
+  legalDetailField,
+  isLegalEnquiry,
+} from "../../../lib/legal";
 import { proposalFields, partnerError } from "../../../lib/partners";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -26,7 +32,12 @@ export async function POST(req: Request) {
       .enum(["project", "contact", "assessment", "application", "partnership"])
       .parse(p.kind);
     const partner = kind === "partnership";
-    const keys = partner ? proposalFields : fields(kind);
+    const legal = !partner && isLegalEnquiry(p.Need, p.subject);
+    if (legal && !legalEnabled)
+      return reply("This service is not currently available.");
+    if (!legal && p[legalDetailField])
+      return reply("Choose the corresponding enquiry category.");
+    const keys = partner ? proposalFields : fields(kind, p.Need);
     const check = partner ? partnerError : validate;
     if (p.fax || (!partner && !p.subject) || keys.some((k) => check(k, p[k])))
       return reply("Check the required fields and consent.");
@@ -43,6 +54,8 @@ export async function POST(req: Request) {
     }
     const file = form.get("file");
     let document: Uint8Array<ArrayBuffer> | undefined;
+    if (file && legal)
+      return reply("Please do not attach confidential legal documents.");
     if (file) {
       if (
         !(file instanceof File) ||
@@ -73,7 +86,7 @@ export async function POST(req: Request) {
         MAIL_FROM: from,
         BUSINESS_EMAIL: to,
       } = process.env;
-      if (from && to && RESEND_API_KEY) {
+      if (from && to && RESEND_API_KEY && !(legal && legalPreview)) {
         const resend = new Resend(RESEND_API_KEY);
         const result = await Promise.all([
           resend.emails.send({
@@ -81,7 +94,9 @@ export async function POST(req: Request) {
             to,
             subject: partner
               ? "Partner Network — New partnership proposal"
-              : "New VALTHOR " + kind,
+              : legal
+                ? "New VALTHOR Legal & Compliance enquiry"
+                : "New VALTHOR " + kind,
             text: "Review record " + id + " in your dashboard.",
           }),
           resend.emails.send({
@@ -89,7 +104,9 @@ export async function POST(req: Request) {
             to: details["Business email"],
             subject: "VALTHOR has received your request",
             text:
-              "Thank you for contacting VALTHOR. Your request has been recorded for review. Reference " +
+              (legal
+                ? "Thank you for contacting VALTHOR about compliance coordination. Your request has been recorded for review. Reference "
+                : "Thank you for contacting VALTHOR. Your request has been recorded for review. Reference ") +
               id,
           }),
         ]);

@@ -1,9 +1,16 @@
 "use client";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useState, useRef, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { steps, choices, validate, fields } from "../lib/fields";
 import { services, num } from "../lib/data";
+import {
+  legalEnabled,
+  legalDetailField,
+  legalNotice,
+  legalNeed,
+  isLegalEnquiry,
+} from "../lib/legal";
 import { motion, useReducedMotion } from "motion/react";
 export function Enquiry({
   kind = "contact",
@@ -20,21 +27,28 @@ export function Enquiry({
   const {
     register,
     trigger,
+    control,
+    setValue,
     getValues,
     formState: { errors, isSubmitting },
     handleSubmit,
   } = useForm<Record<string, string>>();
+  const need = useWatch({ control, name: "Need" });
+  const legal = legalEnabled && isLegalEnquiry(need, subject);
+  const currentFields =
+    project && index === 0 && legal
+      ? [...pages[index], legalDetailField]
+      : pages[index];
   async function send() {
     if (index < pages.length - 1) {
-      if (await trigger(pages[index], { shouldFocus: true })) set(index + 1);
+      if (await trigger(currentFields, { shouldFocus: true })) set(index + 1);
       return;
     }
+    const values = { ...getValues() };
+    if (!legal) delete values[legalDetailField];
     const data = new FormData();
-    data.set(
-      "payload",
-      JSON.stringify({ kind, subject, summary, ...getValues() }),
-    );
-    if (file) data.set("file", file);
+    data.set("payload", JSON.stringify({ kind, subject, summary, ...values }));
+    if (file && !legal) data.set("file", file);
     fail("");
     try {
       const res = await fetch("/api/leads", { method: "POST", body: data });
@@ -77,7 +91,8 @@ export function Enquiry({
                     ? "Share this summary"
                     : "Start a conversation"}
             </h3>
-            {pages[index].map((k) => {
+            {legal && <p role="note">{legalNotice}</p>}
+            {currentFields.map((k) => {
               const attrs = {
                 ...register(k, { validate: (v) => validate(k, v) || true }),
                 "aria-invalid": !!errors[k],
@@ -93,9 +108,23 @@ export function Enquiry({
                   ) : (
                     <>
                       {k}
-                      {k === "Website" ? " (optional)" : ""}
+                      {k === "Website" || k === legalDetailField
+                        ? " (optional)"
+                        : ""}
                       {choices[k] ? (
-                        <select {...attrs}>
+                        <select
+                          {...attrs}
+                          onChange={(event) => {
+                            void attrs.onChange(event);
+                            if (
+                              legalEnabled &&
+                              k === "Need" &&
+                              event.target.value !== legalNeed
+                            ) {
+                              setValue(legalDetailField, "");
+                            }
+                          }}
+                        >
                           <option value="">Select</option>
                           {choices[k].map((v) => (
                             <option key={v}>{v}</option>
@@ -128,7 +157,7 @@ export function Enquiry({
                 </label>
               );
             })}
-            {((project && index === 2) || kind === "application") && (
+            {!legal && ((project && index === 2) || kind === "application") && (
               <label>
                 Supporting document (optional PDF, 2 MB maximum) {file?.name}
                 <input

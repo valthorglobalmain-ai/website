@@ -1,4 +1,5 @@
 "use client";
+import { legalName, legalShortDescription, legalServiceId } from "../lib/legal";
 import { servicePhotoAlt } from "../lib/photo-alt";
 import { useEffect, useState, useRef, ReactNode } from "react";
 import Link from "next/link";
@@ -121,7 +122,11 @@ export function Header() {
         onMouseEnter={() => show(i)}
       >
         {services[i].name}
-        <small>{services[i].intro}</small>
+        <small>
+          {services[i].name === legalName
+            ? legalShortDescription
+            : services[i].intro}
+        </small>
       </Link>
     ));
   return (
@@ -282,17 +287,22 @@ export function Discovery() {
         <div className="challenge-nav">
           <button
             aria-label="Previous challenge"
-            onClick={() => set((n + 9) % 10)}
+            onClick={() => set((n + problems.length - 1) % problems.length)}
           >
             ←
           </button>
           <span>
-            {num(n)} <i>/ 10</i>
+            {num(n)} <i>/ {num(problems.length - 1)}</i>
           </span>
           <div className="progress-track" aria-hidden>
-            <div style={{ transform: "scaleX(" + (n + 1) / 10 + ")" }} />
+            <div
+              style={{ transform: "scaleX(" + (n + 1) / problems.length + ")" }}
+            />
           </div>
-          <button aria-label="Next challenge" onClick={() => set((n + 1) % 10)}>
+          <button
+            aria-label="Next challenge"
+            onClick={() => set((n + 1) % problems.length)}
+          >
             →
           </button>
         </div>
@@ -313,10 +323,18 @@ export function Discovery() {
       >
         <h3>{title}</h3>
         <p>
-          {cause}. {impact.toLowerCase().replace(/^./, (x) => x.toUpperCase())}.
+          {cause}.{" "}
+          {s.name === legalName
+            ? impact
+            : impact.toLowerCase().replace(/^./, (x) => x.toUpperCase())}
+          .
         </p>
-        <b>{s.title}</b>
-        <p>{s.plan}</p>
+        <b>{s.name === legalName ? legalName.toUpperCase() : s.title}</b>
+        <p>
+          {s.url.endsWith("/" + legalServiceId)
+            ? "Organise business documentation, assign responsibilities and establish a centralised compliance calendar."
+            : s.plan}
+        </p>
         <CTA href={s.url}>Find my solution</CTA>
       </motion.div>
     </div>

@@ -4,6 +4,13 @@ import "../inner.css";
 import { notFound } from "next/navigation";
 import { paths, core, lists, slug } from "../../lib/data";
 import { content } from "../../lib/db";
+import {
+  legalEnabled,
+  legalPreview,
+  legalPaths,
+  legalServicePath,
+  legalTitle,
+} from "../../lib/legal";
 import { Home, Closing, Body } from "../content";
 import { cache } from "react";
 export const dynamic = "force-dynamic";
@@ -13,8 +20,13 @@ import { base, searchCopy } from "../../lib/seo";
 async function info({ params }: Props) {
   const [kind = "", id = "", ...extra] = (await params).path || [],
     key = [kind, id, ...extra].filter(Boolean).join("/");
-  const posts = await read(),
-    entry = posts.find((p) => p.path === key),
+  if (!legalEnabled && legalPaths.includes(key)) notFound();
+  const posts = (await read()).filter(
+      (p) => legalEnabled || !legalPaths.includes(p.path),
+    ),
+    entry = legalPaths.includes(key)
+      ? undefined
+      : posts.find((p) => p.path === key),
     url = base + "/" + key;
   const title = entry?.title || (Object.hasOwn(paths, key) ? paths[key] : null);
   if (!title) notFound();
@@ -42,6 +54,7 @@ export async function generateMetadata(props: Props) {
     title: heading + " | VALTHOR",
     description,
     alternates: { canonical: url },
+    ...(legalPreview ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       type: kind === "insights" && id ? "article" : "website",
       title: heading,
@@ -115,7 +128,11 @@ export default async function Page(props: Props) {
                 ? [
                     {
                       ...(kind === "services"
-                        ? { "@type": "Service", name: title, provider: author }
+                        ? {
+                            "@type": "Service",
+                            name: key === legalServicePath ? legalTitle : title,
+                            provider: author,
+                          }
                         : {
                             "@type": "BlogPosting",
                             headline: article?.headline ?? title,

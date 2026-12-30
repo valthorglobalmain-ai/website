@@ -11,6 +11,7 @@ export const servicePhotoAlt = [
   "Printed colour swatches and design samples on a desk",
   "A team organising colourful sticky notes on a wall",
   "Two people smiling as they look at a laptop together",
+  "Someone writing on paperwork between two laptops",
 ];
 
 export const articlePhotoAlt: Record<string, string> = {
