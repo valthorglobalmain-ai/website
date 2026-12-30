@@ -8,10 +8,11 @@ import "./brand-intro.css";
 import { BrandIntro } from "./brand-intro";
 import { Header, Logo, CTA } from "./ui";
 import { core, services } from "../lib/data";
+import { legalEnabled } from "../lib/legal";
 import Link from "next/link";
 
 const footerServices = {
-  Business: [0, 8, 10, 7, 4, 11],
+  Business: [0, 8, 10, 7, 4, 11, ...(legalEnabled ? [12] : [])],
   "Digital & talent": [1, 2, 3, 9, 6, 5],
 };
 const footerPages = {

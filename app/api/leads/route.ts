@@ -1,6 +1,12 @@
 import { after } from "next/server";
 import { db, allowed } from "../../../lib/db";
 import { fields, validate } from "../../../lib/fields";
+import {
+  legalEnabled,
+  legalPreview,
+  legalDetailField,
+  isLegalEnquiry,
+} from "../../../lib/legal";
 import { proposalFields, partnerError } from "../../../lib/partners";
 import {
   categorise,
@@ -46,7 +52,12 @@ export async function POST(req: Request) {
       .enum(["project", "contact", "assessment", "application", "partnership"])
       .parse(p.kind);
     const partner = kind === "partnership";
-    const keys = partner ? proposalFields : fields(kind);
+    const legal = !partner && isLegalEnquiry(p.Need, p.subject);
+    if (legal && !legalEnabled)
+      return reply("This service is not currently available.");
+    if (!legal && p[legalDetailField])
+      return reply("Choose the corresponding enquiry category.");
+    const keys = partner ? proposalFields : fields(kind, p.Need);
     const check = partner ? partnerError : validate;
     if (p.fax || (!partner && !p.subject) || keys.some((k) => check(k, p[k])))
       return reply("Check the required fields and consent.");
@@ -63,6 +74,8 @@ export async function POST(req: Request) {
     }
     const file = form.get("file");
     let document: Uint8Array<ArrayBuffer> | undefined;
+    if (file && legal)
+      return reply("Please do not attach confidential legal documents.");
     if (file) {
       if (
         !(file instanceof File) ||
@@ -120,7 +133,10 @@ export async function POST(req: Request) {
           idempotencyKey: key,
           ref: formatRef(category, year, value),
           deliveries: {
-            create: ["sheet", "team", "customer"].map((channel) => ({
+            create: (legal && legalPreview
+              ? ["sheet"] // Legal preview sends no email.
+              : ["sheet", "team", "customer"]
+            ).map((channel) => ({
               channel,
             })),
           },

@@ -1,0 +1,51 @@
+# Legal & Compliance integration
+## Review status
+This is a draft feature branch based on the existing website, not a redesign or a production release. No new database table, payment, dependency or external provider is introduced.
+
+### Release modes
+Set VALTHOR_LEGAL_MODE when building or starting Next.js:
+- Unset or off (default): existing 12 services and 10 business challenges. Both new routes are unavailable, not linked and excluded from the sitemap. Existing enquiries remain available.
+- preview: all 13 services, 11 challenges and six solutions are available for review. Noindex and nofollow are emitted by metadata and response headers, robots.txt disallows crawling, and new routes are excluded from the sitemap. Legal enquiries use the existing validation/storage pathway, but legal notification emails are suppressed in this mode. Do not use production database or mail credentials. Use localhost or an authenticated preview deployment only. Robots directives are not access control. Vercel production and Render main builds force preview mode off.
+- live: enable only after professional review, verified independent arrangements, approval of pricing and privacy terms, confirmation of the business contact route, and explicit deployment authorisation. The two routes and navigation then become public and sitemap-eligible. The existing Resend pathway can send the appropriate notifications if configured. No independent professional relationship is assumed.
+
+Local review:
+1. Check out the feature branch against the supplied base commit.
+2. Install dependencies with npm ci using the existing lockfile. Do not reuse production environment credentials.
+3. On macOS/Linux: VALTHOR_LEGAL_MODE=preview npm run dev
+   On PowerShell: $env:VALTHOR_LEGAL_MODE="preview"; npm run dev
+4. Visit /services/legal-compliance, /solutions/manage-my-business-compliance, /, /services, /start-a-project and /contact.
+5. Run node legal-data-test.mjs. For browser testing, TEST_MODE=preview TEST_URL=http://127.0.0.1:3000 node legal-test.mjs. Use CHROME_PATH if Chrome is installed under a nonstandard path. The browser test mocks enquiry submission; it does not contact customers or write to a database. Existing npm test expects a local server and must not run against production.
+6. Rebuild with VALTHOR_LEGAL_MODE unset, verify the two paths return not found, legal is absent from public UI and the sitemap, and run the browser test with TEST_MODE=off.
+7. After review and explicit approval, set VALTHOR_LEGAL_MODE=live only in the intended approved release configuration. Rebuild, validate stable canonical and sitemap origin, check mobile and desktop, and verify the isolated test database and provider delivery before a production release. Rollback by removing the flag and rebuilding (no schema rollback is needed).
+
+### Architecture
+The current website is a Next.js App Router application. The optional catch-all route looks up lib/data.ts and editorial CMS entries, then uses shared Masthead, Body, Blocks, Related and FAQ components. The service catalogue combines indexed records in lib/catalog.json and service rows in lib/data.ts. Desktop and mobile menu groups, expertise, footer, challenges, goal links, metadata and sitemap read these records. Motion/GSAP, native scrolling, the existing CSS tokens, fonts, imagery and layout remain established. The legal draft uses an existing editorial business paperwork image, not a new law-firm theme.
+The contact and five-step project form share Enquiry, React Hook Form, lib/fields.ts, and /api/leads. The Prisma Lead model stores JSON details, allowing the new optional category-specific field without a schema migration. The admin view and CSV export already enumerate JSON detail keys. Legal forms reject attachments and show a privacy notice. Existing email integration is reused; delivery must be independently tested. No separate CRM, external analytics or Google Sheets integration was present in this checkout.
+The homepage film is timed to its existing recorded narration. Its timing and captions remain unchanged rather than adding a misleading unsynchronised caption; the draft service is represented in the hero supporting copy, expertise and challenge selector. If a new film scene is required, revise the actual video and audio as a separate approved media change.
+
+### Files
+New: lib/legal.ts (draft content, release gate and identifiers), legal-data-test.mjs (catalogue and validation assertions), legal-test.mjs (isolated browser QA), this guide.
+Modified: lib/data.ts, lib/catalog.json, lib/photo-alt.ts, lib/fields.ts, lib/seo.ts, app/ui.tsx, app/content.tsx, app/layout.tsx, app/forms.tsx, app/api/leads/route.ts, app/api/admin/route.ts, app/[[...path]]/page.tsx, app/robots.ts, app/sitemap.ts, app/inner.css, next.config.ts.
+No database migration is required. No new assets or animation libraries. A narrow legal FAQ counter rule in app/inner.css prevents two-digit wrapping on phones; no design system changes. Existing Finance and Ventures routes and data are preserved.
+
+## Implementation and verification report
+Source: actual VALTHOR Next.js repository, valthorglobalmain-ai/website, base main commit a2a154f69491170b4a6128b9a8df4500da811dea. Local feature branch feature/legal-compliance-draft; no push, merge, production deployment or publicly accessible draft deployment performed.
+
+1. Existing architecture: audited the catch-all routes, catalogue, service images, service pages, finance disclaimer, ventures page, shared content, desktop/mobile groups, homepage discovery, timed hero film, related service and industry links, solutions list, project/contact forms, Prisma JSON storage, Resend, admin CSV, metadata, sitemap, robots, responsive CSS and motion.
+2. Created: legal.ts, three legal regression test scripts, this guide, Windows local preview launcher.
+3. Modified: catalogue, shared data, alt text, form fields, SEO, shared UI/content/layout/form, lead and admin APIs, catch-all route, sitemap, robots, scoped FAQ spacing CSS, Next config and the existing QA script (optional browser executable override only).
+4. New routes: /services/legal-compliance and /solutions/manage-my-business-compliance. Both off by default.
+5. Reused: Masthead, Body, Blocks, Related, FAQ, CTA, Expertise, Discovery, Header, Enquiry, existing editorial imagery and existing accessibility mechanisms.
+6. Homepage: 13th expertise item, 11th challenge, dynamic challenge counter/wrap/progress, relevant hero supporting copy; no change to recorded video or its timed captions.
+7. Navigation: business group in desktop/mobile, Services list and footer; contextually related links in seven service pages and selected industry pages. About/Contact reference added only when enabled.
+8. Project workflow: same five steps, new option immediately before Something else, ten optional follow-up choices, privacy notice; no legal attachment option, server-side rejects legal attachments and validates category-specific detail. Existing contact subject and admin detail display reused.
+9. Database: existing Lead.details JSON accepts new optional field. No schema migration. Actual database writes and email delivery not tested; no production data or email was used.
+10. SEO: exact requested title and description, existing canonical, OG and Twitter tags, Service and BreadcrumbList schema; no attorney/law firm schema. Preview noindex/nofollow and sitemap exclusion. Off-mode data/route map tested; full second off-mode HTTP build not completed.
+11. Responsive: browser checks passed at 320, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px for the home and legal routes, including desktop/mobile menu and FAQ, without horizontal overflow. Mobile review isolated a counter wrap, corrected with a scoped CSS rule. Review screenshots are available. The original QA accessibility scan returned no flagged violations at its tested viewport. Full independent accessibility audit is not claimed.
+12. Validation: data tests passed for off, preview and live (including unchanged first 12, numbering, paths, 24 capabilities, seven FAQs, optional field and SEO). TypeScript noEmit passed; lint passed without reported errors/warnings; npm run build passed with preview flag. Prisma client generated using checksum-verified engines after postinstall network reset. HTTP smoke test passed in preview for all existing 12 service routes, home/services/solutions/industries/contact/project, new service/solution, sitemap exclusion, robots headers, public-facing copy and enquiry choice. Recovered Chrome Headless Shell from the official distribution after the initial browser installation failure. Existing npm test passed (64 sitemap routes, no axe violations reported, assessment result 75/100, five-step form reached final step and honestly rejected storage with no database). New browser test passed responsive widths, dropdown/menu, FAQ, discovery and the five-step workflow using a mocked local response; no page errors detected. No live submissions. git diff --check passed.
+13. Screenshots: captured representative legal-page viewport screenshots and a mobile visual review. The actual build was rendered to a separate authenticated phone-accessible review site, with submissions disabled. It is not the production website.
+14. Outstanding: isolated database writes and actual email delivery, full independent accessibility audit, professional review and independent arrangements; explicit approval before production activation. The separate phone preview is owner-only.
+15. Enable: use the release modes and steps above. Run the bundled Windows launcher for local preview only. It leaves the original repository and live deployment untouched. To apply to an existing clone, use the included patch on a separate feature branch after checking the base commit.
+
+## Windows local preview
+Extract the source ZIP into a separate directory. Double-click Start_VALTHOR_Preview.cmd. Wait until Next displays Ready, then open http://localhost:3210/services/legal-compliance in the browser on that PC. Homepage: http://localhost:3210/. No lead is stored while the database is unconfigured. The installer uses the existing npm lockfile. The URL is a loopback address, so it cannot open independently on a phone.

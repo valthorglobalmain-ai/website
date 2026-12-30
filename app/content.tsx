@@ -8,6 +8,20 @@ import Link from "next/link";
 import { CTA, Arrow, Method, Discovery, Expertise, Sculpture } from "./ui";
 import { lists, services, slug, num, core, sectors } from "../lib/data";
 import { Enquiry, Assessment } from "./forms";
+import {
+  legalEnabled,
+  legalServicePath,
+  legalSolutionPath,
+  legalDisclaimer,
+  legalImplementation,
+  legalScenario,
+  legalFaq,
+  legalSolutionHeadline,
+  legalSolutionCapabilities,
+  legalRelatedServices,
+  legalRelatedIndustries,
+  legalShortDescription,
+} from "../lib/legal";
 import { type Entry } from "../lib/db";
 export function Rows({
   kind,
@@ -126,9 +140,9 @@ export function Home({ posts }: { posts: Entry[] }) {
               </span>
             </h1>
             <p>
-              From business strategy and technology to marketing and workforce
-              development, we help organisations overcome challenges and build
-              sustainable growth.
+              {legalEnabled
+                ? "From business strategy and technology to marketing, workforce development and compliance coordination, we help organisations overcome challenges and build sustainable growth."
+                : "From business strategy and technology to marketing and workforce development, we help organisations overcome challenges and build sustainable growth."}
             </p>
             <div className="buttons">
               <CTA href="/contact">Discuss your business</CTA>
@@ -254,11 +268,18 @@ export function FAQ({ pairs }: { pairs: string[][] }) {
     </details>
   ));
 }
-function Related({ id }: { id: number }) {
+function Related({ id, summary }: { id: number; summary?: string }) {
   const s = services[id];
   return (
     <Link className="row" href={s.url}>
-      {s.title}
+      {summary ? (
+        <span>
+          {s.title}
+          <small className="block">{summary}</small>
+        </span>
+      ) : (
+        s.title
+      )}
       <Arrow />
     </Link>
   );
@@ -276,6 +297,7 @@ export function Body({
     custom = posts.find((p) => p.path === path),
     s = services.find((s) => s.url === "/" + path);
   const r = lists[kind]?.find((a) => slug(a[0]) === id);
+  const legal = path === legalServicePath;
   if (s)
     return (
       <>
@@ -301,6 +323,7 @@ export function Body({
               and regulated financial advice are outside this scope.
             </p>
           )}
+          {legal && <p>{legalDisclaimer}</p>}
           <ul className="columns">
             {s.items.map((x) => (
               <li key={x}>{x}</li>
@@ -313,15 +336,19 @@ export function Body({
             ["What you receive", s.output + "."],
             [
               "Implementation",
-              "Agree a baseline, trial the change with a named owner, then review exceptions and document the rollout.",
+              legal
+                ? legalImplementation
+                : "Agree a baseline, trial the change with a named owner, then review exceptions and document the rollout.",
             ],
             ["Potential benefits", s.benefit + "."],
             [
               "Illustrative scenario",
-              examples[s.i][0] +
-                " Track " +
-                examples[s.i][1] +
-                " during the pilot.",
+              legal
+                ? legalScenario
+                : examples[s.i][0] +
+                  " Track " +
+                  examples[s.i][1] +
+                  " during the pilot.",
             ],
           ]}
         />
@@ -330,16 +357,31 @@ export function Body({
           <Arrow />
         </Link>
         <Related id={s.related} />
+        {legalEnabled && !legal && legalRelatedServices[s.i] && (
+          <Related id={12} summary={legalRelatedServices[s.i]} />
+        )}
+        {legal && (
+          <Link className="row" href={"/" + legalSolutionPath}>
+            Manage My Business Compliance <Arrow />
+          </Link>
+        )}
         <FAQ
-          pairs={[
-            ["Where do we start with " + s.name.toLowerCase() + "?", s.plan],
-            [
-              "What should we bring?",
-              "Bring " +
-                examples[s.i][2] +
-                ". Remove confidential information first.",
-            ],
-          ]}
+          pairs={
+            legal
+              ? legalFaq
+              : [
+                  [
+                    "Where do we start with " + s.name.toLowerCase() + "?",
+                    s.plan,
+                  ],
+                  [
+                    "What should we bring?",
+                    "Bring " +
+                      examples[s.i][2] +
+                      ". Remove confidential information first.",
+                  ],
+                ]
+          }
         />
         <Enquiry subject={s.title} />
       </>
@@ -368,6 +410,9 @@ export function Body({
             ]}
           />
           <Related id={+h} />
+          {legalEnabled && legalRelatedIndustries.includes(id) && (
+            <Related id={12} />
+          )}
           <FAQ
             pairs={[
               [
@@ -384,6 +429,37 @@ export function Body({
               ],
             ]}
           />
+          <Enquiry subject={a} />
+        </>
+      );
+    if (kind === "solutions" && path === legalSolutionPath && legalEnabled)
+      return (
+        <>
+          <h2>{legalSolutionHeadline}</h2>
+          <p>{c}</p>
+          <section>
+            <h2>Capabilities</h2>
+            <p>{legalDisclaimer}</p>
+            <ul className="columns">
+              {legalSolutionCapabilities.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+          <Blocks
+            items={[
+              ["A practical first step", services[+b].plan],
+              [
+                "Measure progress",
+                "Track " +
+                  d +
+                  " before and after a pilot, allowing for changes in workload.",
+              ],
+            ]}
+          />
+          {[12, 0, 10, 1, 11].map((service) => (
+            <Related key={service} id={service} />
+          ))}
           <Enquiry subject={a} />
         </>
       );
@@ -526,6 +602,7 @@ export function Body({
               <u>contact@valthorglobal.com</u>
             </a>
           </p>
+          {legalEnabled && <Related id={12} summary={legalShortDescription} />}
           <Enquiry />
         </>
       );
@@ -539,6 +616,7 @@ export function Body({
               alt={articlePhotoAlt["/visuals/20.webp"]}
             />
           </div>
+          {legalEnabled && <Related id={12} summary={legalShortDescription} />}
           <Blocks
             items={[
               [

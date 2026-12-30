@@ -1,4 +1,17 @@
 import catalog from "./catalog.json";
+import {
+  legalEnabled,
+  legalName,
+  legalHeadline,
+  legalProblem,
+  legalCause,
+  legalApproach,
+  legalOutput,
+  legalBenefit,
+  legalSolutionName,
+  legalSolutionProblem,
+  legalServiceId,
+} from "./legal";
 export const rows = (s: string) => s.split("\n").map((x) => x.split("|"));
 export const slug = (s: string) =>
   s
@@ -6,8 +19,8 @@ export const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
 export const num = (i: number) => String(i + 1).padStart(2, "0");
-export const services =
-  rows(`Business Consulting|Choose where to invest next.|Growth has stalled despite a full order book.|Discounts and support costs are hidden in blended margins.|Rebuild contribution by customer and test one pricing change with account owners.|Segment profitability map and pricing playbook|More capacity for profitable orders|Schedule a business discussion|8|Manufacturing
+export const services = rows(
+  `Business Consulting|Choose where to invest next.|Growth has stalled despite a full order book.|Discounts and support costs are hidden in blended margins.|Rebuild contribution by customer and test one pricing change with account owners.|Segment profitability map and pricing playbook|More capacity for profitable orders|Schedule a business discussion|8|Manufacturing
 Technology|Connect the systems behind daily work.|Teams retype the same order in three systems.|Each application assigns its own customer code.|Map identifiers, prototype an order API and reconcile a sample batch before switching over.|Integration specification, tested software and recovery guide|Less rekeying and fewer delivery errors|Discuss your software project|2|Logistics
 Artificial Intelligence|Automate repeat decisions with human oversight.|Agents read every incoming document by hand.|Attachments arrive in different formats and exceptions have no queue.|Label a representative sample, compare extraction against human review and route uncertain fields to a named reviewer.|Evaluation set, exception workflow and monitoring dashboard|Shorter queues with a visible error rate|Discover automation opportunities|1|Healthcare
 Marketing|Turn audience interest into qualified demand.|Campaigns attract clicks but few useful calls.|Campaign reports end before sales qualification.|Interview lost prospects, rewrite the offer for one segment and feed accepted leads back into campaign reviews.|Audience brief, landing page and attribution report|Better allocation of campaign spend|Request a marketing audit|4|Retail
@@ -18,23 +31,25 @@ Operations|Find delays from procurement to dispatch.|Orders ship late even when 
 Finance|See where operating costs accumulate.|Revenue rises while available cash falls.|Payment terms and stock purchases are reviewed separately.|Align collections with purchase commitments and test delayed payment scenarios.|Rolling cash view, ageing report and expense review|Earlier warning of cash gaps|Review business costs|0|Retail
 Creative|Make the offer easier to recognise.|Buyers cannot compare product variants.|Packaging and catalogues use inconsistent names.|Audit a product family, prototype a visual hierarchy and test it with buyers before rollout.|Identity guidelines, product templates and production assets|Clearer choices across channels|Discuss your brand|3|E-commerce
 Management|Clarify ownership across departments.|Routine decisions wait for senior approval.|Escalation thresholds are unclear.|Trace recurring decisions, agree delegation limits and review exceptions after a pilot.|Responsibility matrix, review agenda and escalation rules|Faster decisions with clearer accountability|Discuss your organisation|5|Professional Services
-Ventures|Test a new market before expanding.|A promising concept has no repeat buyers yet.|Interviews measure enthusiasm without testing purchase intent.|Define a narrow audience, run a paid pilot and compare delivery effort with repeat demand.|Validation plan, pilot economics and launch criteria|A better informed expansion decision|Discuss your expansion|0|Startups`).map(
-    (
-      [
-        name,
-        intro,
-        problem,
-        cause,
-        plan,
-        output,
-        benefit,
-        cta,
-        related,
-        industry,
-      ],
-      i,
-    ) => ({
-      ...catalog[i],
+Ventures|Test a new market before expanding.|A promising concept has no repeat buyers yet.|Interviews measure enthusiasm without testing purchase intent.|Define a narrow audience, run a paid pilot and compare delivery effort with repeat demand.|Validation plan, pilot economics and launch criteria|A better informed expansion decision|Discuss your expansion|0|Startups` +
+    (legalEnabled
+      ? "\n" +
+        [
+          legalName,
+          legalHeadline,
+          legalProblem,
+          legalCause,
+          legalApproach,
+          legalOutput,
+          legalBenefit,
+          "Discuss your compliance requirements",
+          "0",
+          "Startups",
+        ].join("|")
+      : ""),
+).map(
+  (
+    [
       name,
       intro,
       problem,
@@ -43,12 +58,26 @@ Ventures|Test a new market before expanding.|A promising concept has no repeat b
       output,
       benefit,
       cta,
-      related: +related,
+      related,
       industry,
-      url: "/services/" + slug(name),
-      i,
-    }),
-  );
+    ],
+    i,
+  ) => ({
+    ...catalog[i],
+    name,
+    intro,
+    problem,
+    cause,
+    plan,
+    output,
+    benefit,
+    cta,
+    related: +related,
+    industry,
+    url: "/services/" + (name === legalName ? legalServiceId : slug(name)),
+    i,
+  }),
+);
 export const sectors =
   rows(`Manufacturing|Industrial quotes expire while production slots shift|machine downtime and inventory gaps|connect quotations to live capacity and maintenance windows|train shift leads to log stoppages|publish capability sheets by tolerance|on-time dispatch|7
 Textile and Garments|Sample approvals delay seasonal orders|shade variation between dye lots|trace rolls to approved swatches|coach inspectors on defect grading|share buyer-specific sample collections|first-pass acceptance|7
@@ -65,14 +94,24 @@ Agriculture|Seasonal demand complicates pricing|produce loses quality in transit
 Professional Services|Scope grows beyond retainers|untracked revisions absorb specialist time|link time entries to approved scope|teach account leads to flag scope changes|explain engagement boundaries|hours per deliverable|10
 Startups|Early interest fails to convert|founders manually onboard every account|instrument a self-service trial|document recurring setup decisions|test one buyer segment at a time|repeat usage|11
 Restaurants and Food Businesses|Delivery commissions squeeze contribution|ingredient waste varies by shift|link recipes to purchasing and sales|train cooks on portion control|promote high-contribution combinations|waste per cover|8`);
-export const goals =
-  rows(`Increase My Revenue|4|Separate low enquiry volume from weak conversion. Count how many buyers move from first call to quote and from quote to payment.|quote acceptance
+export const goals = rows(
+  `Increase My Revenue|4|Separate low enquiry volume from weak conversion. Count how many buyers move from first call to quote and from quote to payment.|quote acceptance
 Reduce My Business Costs|8|Trace one product from purchase through returns. Include rework and time spent resolving exceptions before choosing a cost to remove.|cost per completed order
 Automate My Business|2|Follow a repeated task through every handoff. Mark stable rules, sensitive decisions and exceptions that need a person.|manual minutes per case
 Improve My Workforce|5|Choose one task that regularly needs correction. Observe it, agree a standard and practise it using real examples.|first-time task completion
-Improve Business Management|10|Review the last five decisions that stalled. Agree which decisions belong to each role and when escalation is necessary.|decision turnaround time`);
-export const problems =
-  rows(`Sales are not growing.|Quotes go unanswered|Promising deals expire|4
+Improve Business Management|10|Review the last five decisions that stalled. Agree which decisions belong to each role and when escalation is necessary.|decision turnaround time` +
+    (legalEnabled
+      ? "\n" +
+        [
+          legalSolutionName,
+          "12",
+          legalSolutionProblem,
+          "outstanding obligations and renewal deadlines",
+        ].join("|")
+      : ""),
+);
+export const problems = rows(
+  `Sales are not growing.|Quotes go unanswered|Promising deals expire|4
 Operational costs are increasing.|Batches wait for inspection|Cash stays tied up in stock|7
 Marketing is not generating quality leads.|Ads target an overly broad audience|Sales spends time filtering poor matches|3
 Employees need better skills.|Training lacks supervised practice|Supervisors repeat corrections|5
@@ -81,7 +120,11 @@ Technology is slowing down operations.|Order systems use conflicting records|Dis
 Customer enquiries are being lost.|Shared inboxes have no owners|Customers leave before a reply|4
 Management lacks accurate business information.|Departments calculate totals differently|Reviews stall over conflicting figures|10
 Recruitment takes too long.|Interview criteria change mid-search|Vacancies stretch existing teams|6
-Expansion lacks a clear strategy.|Demand assumptions remain untested|Fixed costs grow ahead of orders|11`);
+Expansion lacks a clear strategy.|Demand assumptions remain untested|Fixed costs grow ahead of orders|11` +
+    (legalEnabled
+      ? "\nBusiness compliance is difficult to manage.|Renewals are missed|Documents are scattered. Nobody has clear ownership of compliance deadlines|12"
+      : ""),
+);
 export const stages =
   rows(`Discover|Understand the business and its challenges.|Walk through a recent order with the people who handled it.
 Diagnose|Identify root causes and measure their impact.|Trace idle time to a specific approval and count affected orders.
@@ -142,7 +185,7 @@ export const paths: Record<string, string> = {
   ),
 };
 export const groups: Record<string, number[]> = {
-  Business: [0, 8, 10, 11],
+  Business: [0, 8, 10, 11, ...(legalEnabled ? [12] : [])],
   Technology: [1, 2, 7],
   Growth: [3, 4, 9],
   People: [6, 5],

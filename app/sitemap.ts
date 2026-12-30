@@ -1,6 +1,7 @@
 import { base } from "../lib/seo";
 import { paths } from "../lib/data";
 import { content } from "../lib/db";
+import { legalLive, legalPaths } from "../lib/legal";
 export const dynamic = "force-dynamic";
 export default async function sitemap() {
   return [
@@ -9,7 +10,9 @@ export default async function sitemap() {
       "partners",
       ...(await content()).map((p) => p.path),
     ]),
-  ].map((path) => ({
-    url: base + "/" + path,
-  }));
+  ]
+    .filter((path) => legalLive || !legalPaths.includes(path))
+    .map((path) => ({
+      url: base + "/" + path,
+    }));
 }

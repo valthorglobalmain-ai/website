@@ -139,3 +139,19 @@ test("delivery: one failure does not stop the others; retries, quota and give-up
   assert.equal(q.done[2].attempts, 0);
   assert.equal(q.logs.length, 2);
 });
+
+test("legal enquiries get their own subject and acknowledgement", () => {
+  const s = {
+    ref: "VAL-ENQ-2026-0001",
+    category: "enquiry",
+    details: {
+      "Full name": "Test Person",
+      "Business email": "test@example.com",
+      subject: "Legal & Business Compliance Support",
+    },
+    source: "/services/legal-compliance",
+    created: new Date("2026-12-30T10:00:00Z"),
+  };
+  assert.match(teamMail(s, "team@example.com").subject, /Legal & Compliance/);
+  assert.match(customerMail(s).text, /compliance coordination/);
+});

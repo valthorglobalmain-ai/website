@@ -1,6 +1,7 @@
 import { db, allowed } from "../../../lib/db";
 import { stages } from "../../../lib/fields";
 import { paths } from "../../../lib/data";
+import { legalPaths, legalLive } from "../../../lib/legal";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 const deny = (status = 403) =>
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
             .refine(
               (p) =>
                 !!p &&
+                (legalLive || !legalPaths.includes(p)) &&
                 (Object.hasOwn(paths, p) ||
                   /^(academy|careers|insights|work)\/[a-z0-9-]+$/.test(p)),
             ),

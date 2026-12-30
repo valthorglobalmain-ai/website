@@ -1,4 +1,8 @@
 import { categories, ist, type Category } from "./submission.ts";
+import { isLegalEnquiry } from "./legal.ts";
+
+const isLegal = (s: Submission) =>
+  isLegalEnquiry(s.details.Need, s.details.subject);
 
 export type Submission = {
   ref: string;
@@ -47,7 +51,10 @@ export function subjectFor(s: Submission) {
     d.Organisation ||
     d["Company name"] ||
     d["Full name"];
-  return `[VALTHOR] New ${categories[s.category].label} — ${String(who).replace(/\s+/g, " ").slice(0, 90)}`;
+  const label = isLegal(s)
+    ? "Legal & Compliance Enquiry"
+    : categories[s.category].label;
+  return `[VALTHOR] New ${label} — ${String(who).replace(/\s+/g, " ").slice(0, 90)}`;
 }
 
 export function teamMail(s: Submission, to: string): Mail {
@@ -168,7 +175,16 @@ export const customerCopy: Record<Category, Copy> = {
 };
 
 export function customerMail(s: Submission): Mail {
-  const c = customerCopy[s.category];
+  const base = customerCopy[s.category];
+  const c = isLegal(s)
+    ? {
+        ...base,
+        lines: [
+          "Thank you for contacting VALTHOR about compliance coordination.",
+          "Your request has been recorded for review.",
+        ],
+      }
+    : base;
   const hello = `Dear ${safeName(s.details["Full name"])},`;
   const ref = `${c.refLabel}: ${s.ref}`;
   return {

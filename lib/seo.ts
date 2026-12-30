@@ -1,5 +1,6 @@
 import { lists, services, slug } from "./data";
 import { journal } from "./journal";
+import { legalServicePath, legalSeoTitle, legalSeoDescription } from "./legal";
 export const base = new URL(
   process.env.SITE_URL || "https://www.valthorglobal.com",
 ).origin;
@@ -46,7 +47,9 @@ export function searchCopy(
       ? services.find((s) => s.url === "/services/" + id)
       : undefined;
   const row = lists[kind]?.find((r) => slug(r[0]) === id);
+  const legal = kind + "/" + id === legalServicePath;
   const heading =
+    (legal ? legalSeoTitle : undefined) ||
     article?.headline ||
     (!id && kind === "insights"
       ? "Business Consulting Blog & Insights"
@@ -78,10 +81,11 @@ export function searchCopy(
     if (kind === "work")
       copy = "Illustrative project: " + row[1] + " " + row[3];
   }
-  const raw = (body?.trim() || article?.description || copy || title).replace(
-    /\s+/g,
-    " ",
-  );
+  const raw = (
+    legal
+      ? legalSeoDescription
+      : body?.trim() || article?.description || copy || title
+  ).replace(/\s+/g, " ");
   const description =
     raw.length > 160 ? raw.slice(0, 157).replace(/\s+\S*$/, "") + "…" : raw;
   return { heading, description, article, service };

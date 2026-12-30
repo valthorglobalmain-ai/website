@@ -4,7 +4,7 @@ import fs from "node:fs";
 const base = process.env.TEST_URL || "http://127.0.0.1:3210";
 fs.mkdirSync("qa-output", { recursive: true });
 const browser = await chromium.launch({
-  channel: "chrome",
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }),
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
