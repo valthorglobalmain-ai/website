@@ -1,5 +1,6 @@
 // Resolve the release mode once at build time for server and client parity.
-const requestedMode = process.env.VALTHOR_LEGAL_MODE;
+const requestedMode = process.env.VALTHOR_LEGAL_MODE ??
+  (process.env.VERCEL_ENV === "production" ? "live" : "off");
 const legalMode =
   requestedMode === "live"
     ? "live"
